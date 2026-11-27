@@ -12,9 +12,15 @@ Diagnose, do not fix. Report what is true, then name the single next step if som
 Check your own tool list for Decodo tools. Report:
 
 - **Tools present?** yes / no
-- **Which ones**, and therefore which toolsets are enabled (`scrape_as_markdown`/`screenshot`/`map`/`crawl_*` →
-  `web`; `search`/`google_search` → `search`; `amazon_*`/`walmart_*`/`target_*` →
-  `ecommerce`; `tiktok_*`/`youtube_*` → `social_media`; `chatgpt`/`google_ai_mode` → `ai`).
+- **Which ones**, and therefore which toolsets are enabled:
+  - `scrape_as_markdown`/`screenshot`/`map`/`crawl_*` → `web`
+  - `search`/`google_search`/`google_travel_hotels` → `search`
+  - `amazon_*`/`walmart_*`/`target_search`/`tiktok_shop_*` → `ecommerce`
+  - `youtube_*` → `social_media`
+  - `google_ai_mode` → `ai`
+
+  Note that `tiktok_shop_*` sit in `ecommerce`, not `social_media`, and `social_media` is
+  YouTube only.
 
 Do not call a tool just to test it — that bills a request. Presence in the tool list is the
 check.
@@ -30,7 +36,7 @@ Scraper API request failed (401): Authentication failed.
 ```
 
 So report the MCP lane as "connected — token unverified", and if the user has seen that 401,
-treat it as an unset or wrong `DECODO_AUTH_TOKEN`, not as a Decodo outage. Verified Aug 2026.
+treat it as an unset or wrong `DECODO_AUTH_TOKEN`, not as a Decodo outage. Verified Nov 2026.
 
 ## CLI lane
 

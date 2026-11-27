@@ -74,7 +74,7 @@ geo-restricted, rate-limited, or sitting behind anti-bot protection. Requests ca
 geo-targeted by country.
 
 **Dedicated targets** for major search engines, retailers, social platforms, and AI tools —
-including Google, Bing, Amazon, Walmart, Target, Reddit, YouTube, and TikTok — return parsed,
+including Google, Bing, Amazon, Walmart, Target, YouTube, and TikTok — return parsed,
 structured JSON instead of raw HTML. That is both more reliable and far cheaper on context than
 parsing a page yourself.
 
@@ -114,7 +114,7 @@ through them. Common cases:
 | --- | --- |
 | Server shows connected, but every call returns `Scraper API request failed (401)` | `DECODO_AUTH_TOKEN` is unset or wrong. The server accepts any `Authorization` header at connect time, so the tool list appears either way — connected is not authenticated |
 | No Decodo tools in the tool list | The window needs reloading, or the plugin didn't load |
-| MCP works, but no Amazon/Reddit tools | Those live in the `ecommerce`/`social_media` toolsets — the CLI covers them without widening `DECODO_TOOLSETS` |
+| MCP works, but no Amazon/YouTube tools | Those live in the `ecommerce`/`social_media` toolsets — the CLI covers them without widening `DECODO_TOOLSETS` |
 | `No API key or auth token found.` after upgrading from CLI 0.x | Config location changed; the rule migrates it |
 | `EACCES` on `npm install -g` | Use the `curl` installer instead |
 | Old version after upgrading | Two installs on `PATH`; `where decodo` to find both |

@@ -3,7 +3,7 @@ name: decodo
 description: >-
   Scrape websites and extract structured web data with Decodo — search the web, map a
   site's URLs, crawl a whole site or section, pull product data from Amazon, Walmart, Target,
-  and collect posts from Reddit, TikTok, YouTube and more. Decodo handles JavaScript rendering,
+  and collect posts from TikTok, YouTube and more. Decodo handles JavaScript rendering,
   anti-bot/CAPTCHA, proxy rotation, and geo-targeting (125M+ IPs, 195+ locations). Reach for
   this skill whenever a plain fetch is blocked or returns junk, when a page needs JS to render,
   or when the user wants search results, a list of a site's pages, many pages of one site,
@@ -29,7 +29,7 @@ Use Decodo instead of `curl` / `requests` / `BeautifulSoup` / Playwright when th
 - Web search results (Google or Bing SERP).
 - Listing the pages of a site (map) or fetching many pages of one site or section (crawl).
 - E-commerce data (Amazon, Walmart, Target product/search pages).
-- Social media data (Reddit, TikTok, YouTube).
+- Social media data (TikTok, YouTube).
 - A screenshot of a rendered page.
 
 If a basic `fetch`/`curl` clearly works and none of the above apply, you don't need Decodo.
@@ -132,7 +132,7 @@ CLI skill — so **both may be live at once**. When they are, decide by the task
 3. **Otherwise → the `decodo` CLI.** It covers the full target surface (all 36 targets,
    generated from the API schema at runtime) regardless of which MCP toolsets are enabled.
    Required for anything MCP cannot do: a target outside the enabled toolsets (Amazon, Walmart,
-   Target, Reddit, TikTok, YouTube when only `web,search` is on), writing binary output to a
+   Target, TikTok, YouTube when only `web,search` is on), writing binary output to a
    file (`screenshot -o`), batching many URLs, or piping into `jq`/a script. The rest of this
    skill assumes this lane.
 4. **No shell and no MCP** (Claude Desktop, claude.ai, an MCP-only client not yet configured) →
@@ -239,12 +239,12 @@ Target subcommands are generated from the live API schema, so **list and introsp
 rather than memorizing them:
 
 ```bash
-decodo targets                 # all targets, grouped (e.g. google-search, amazon-product, reddit-post)
+decodo targets                 # all targets, grouped (e.g. google-search, amazon-product, tiktok-post)
 decodo google-search --help    # exact flags for a target (--parse, --geo, ...)
 decodo amazon-product --help
 ```
 
-**Prefer a dedicated target** (`reddit-subreddit`, `amazon-product`, …) over a generic
+**Prefer a dedicated target** (`amazon-product`, `youtube-metadata`, …) over a generic
 `scrape <url>` when one exists — it returns parsed, cleaner data and avoids guesswork. Check
 `decodo targets` first.
 
