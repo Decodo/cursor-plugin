@@ -99,7 +99,7 @@ decodo setup --token '<token>'      # validates against the API, saves only on s
 ```
 
 Do **not** run a bare `decodo setup` — it opens a hidden interactive prompt you cannot drive.
-The CLI's own auth errors end with the hint `Run 'decodo setup' to configure your API key or auth token`;
+The CLI's own auth errors end with the hint ``Run `decodo setup` to save it (or set DECODO_AUTH_TOKEN)``;
 ignore it and use `--token` or the env var.
 Token precedence: `--token` flag → `DECODO_AUTH_TOKEN` env → saved config.
 
@@ -129,7 +129,7 @@ CLI skill — so **both may be live at once**. When they are, decide by the task
    listed. `decodo crawl ... -o pages.ndjson` keeps the pages on disk so you read only the slices
    you need; MCP `crawl_results` returns up to ~50 KB per call straight into your context. With
    no shell, use the MCP crawl tools (see **Search, map and crawl over MCP**).
-3. **Otherwise → the `decodo` CLI.** It covers the full target surface (all ~40 targets,
+3. **Otherwise → the `decodo` CLI.** It covers the full target surface (all 36 targets,
    generated from the API schema at runtime) regardless of which MCP toolsets are enabled.
    Required for anything MCP cannot do: a target outside the enabled toolsets (Amazon, Walmart,
    Target, Reddit, TikTok, YouTube when only `web,search` is on), writing binary output to a
@@ -144,9 +144,9 @@ CLI skill — so **both may be live at once**. When they are, decide by the task
 
 Do not run the same request through both lanes to compare them — it bills twice.
 
-If an MCP call fails on auth, the fix is the plugin variable `DECODO_AUTH_TOKEN` (Cursor →
-Settings → Plugins → Decodo), not `decodo setup`. The CLI and the MCP server read their tokens
-from different places; see **Setup** below for the CLI's precedence.
+If an MCP call fails on auth, the fix is the plugin variable `DECODO_AUTH_TOKEN` (Cursor
+dashboard → Plugins → Decodo → Configure), not `decodo setup`. The CLI and the MCP server
+read their tokens from different places; see **Setup** below for the CLI's precedence.
 
 A connected MCP server proves nothing about auth — it accepts `initialize` and `tools/list` with
 any `Authorization` header, so the tools appear even when the token is missing. The failure shows

@@ -25,13 +25,21 @@ variable is unset — so Cursor shows the server healthy with its full tool list
 real call fails. Read a 401 here as a missing or wrong credential, never as a Decodo outage, and never
 as a reason to retry the same call.
 
+**No Decodo tools at all is a different fault.** The server rejects an unrecognised `toolsets`
+value — including an unexpanded `${DECODO_TOOLSETS}` literal — by answering `tools/list` with
+`Method not found`, so the server connects but exposes nothing. That is a `DECODO_TOOLSETS`
+problem, not an auth one: clear the variable to fall back to the declared default
+(`web,search`), or set it to a comma-separated list of `web`, `search`, `ecommerce`,
+`social_media`, `ai`.
+
 The fix is a **plugin variable**, not `decodo setup` — the CLI's config is a separate store and
 writing to it will not help. Tell the user:
 
-> Cursor → Settings → Plugins → Decodo → set **DECODO_AUTH_TOKEN**, then reload the window.
+> In the Cursor dashboard: Plugins → Decodo → **Configure** → set **DECODO_AUTH_TOKEN**, then
+> reload the window.
 
 An exported `DECODO_AUTH_TOKEN` also resolves and takes precedence, but Cursor only inherits
-environment variables when it is launched from a shell, so the Settings route is the reliable
+environment variables when it is launched from a shell, so the dashboard route is the reliable
 one. API keys come from <https://dashboard.decodo.com/web-data/playground> (free account = up to 10K
 requests, no card).
 
@@ -140,7 +148,7 @@ only whether something is set, never whether it works. Do not use it to confirm 
 validate a token, run `decodo setup --token '<token>'` — it verifies against the API and writes
 nothing on failure.
 
-Both auth errors end with the hint `Run 'decodo setup' to configure your API key or auth token`.
+Both auth errors end with the hint ``Run `decodo setup` to save it (or set DECODO_AUTH_TOKEN)``.
 **Ignore that hint** — a bare `decodo setup` opens an interactive prompt you cannot drive
 (see above). Use `decodo setup --token '<token>'` or `export DECODO_AUTH_TOKEN='<token>'`.
 

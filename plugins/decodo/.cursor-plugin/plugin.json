@@ -1,7 +1,7 @@
 {
   "name": "decodo",
   "displayName": "Decodo",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "description": "Web scraping, SERP, and e-commerce data for AI agents. Handles JavaScript rendering, anti-bot/CAPTCHA, proxy rotation, and geo-targeting — through the Decodo CLI or the hosted Decodo MCP server.",
   "author": {
     "name": "Decodo",
@@ -43,6 +43,7 @@
       "DECODO_TOOLSETS": {
         "type": "string",
         "title": "MCP toolsets (optional)",
+        "default": "web,search",
         "description": "Which Decodo MCP toolsets to enable, comma-separated. Defaults to \"web,search\". Available: web, search, ecommerce, social_media, ai. Enable only what you need — every enabled tool's schema is resident in each request. The decodo CLI covers all targets regardless of this setting."
       }
     },

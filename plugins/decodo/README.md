@@ -37,8 +37,8 @@ The MCP server defaults to the `web,search` toolsets. Widen it with `DECODO_TOOL
 10,000 requests, no card required.
 
 **2. Set `DECODO_AUTH_TOKEN`.** Cursor prompts for it when you install the plugin, or set it
-later under Settings → Plugins → Decodo. That one value authenticates the MCP server and the
-CLI. An exported shell variable also works and takes precedence:
+later from the Cursor dashboard: Plugins → Decodo → **Configure**. That one value
+authenticates the MCP server and the CLI. An exported shell variable also works and takes precedence:
 
 ```bash
 export DECODO_AUTH_TOKEN='<your-token>'     # session-scoped
