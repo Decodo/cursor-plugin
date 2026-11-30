@@ -22,9 +22,17 @@ scripts/check-version.mjs           # version bump check, run in CI on every PR
 `plugin.json` declares every component path explicitly (`skills`, `rules`, `commands`,
 `mcpServers`) rather than relying on auto-discovery, and declares a `variables` JSON Schema so
 Cursor collects `DECODO_AUTH_TOKEN` at install time. `mcp.json` uses `${DECODO_AUTH_TOKEN}` and
-`${DECODO_TOOLSETS:-web,search}`; Cursor resolves those from the environment first, then from the
-configured plugin variable, and supports the `:-` default. Verified against Cursor 3.2.21 — the
-header reaches the server with the value substituted.
+`${DECODO_TOOLSETS}`; Cursor resolves those from the environment first, then from the configured
+plugin variable. Verified against Cursor 3.2.21 — the header reaches the server with the value
+substituted.
+
+The `DECODO_TOOLSETS` default lives in `plugin.json` as `"default": "web,search"`, not in the
+URL as a shell-style `${VAR:-default}`. Cursor's reference lists `default` among the accepted
+variables keywords and documents no default syntax for `mcp.json`, and the submission checklist
+requires every `${VAR}` in `mcp.json` to be declared in the manifest schema — which
+`${DECODO_TOOLSETS:-web,search}` is not. The server also rejects any unrecognised `toolsets`
+value by answering `tools/list` with `Method not found`, so an unexpanded literal would leave
+the server connected with no tools at all.
 
 This is a multi-plugin layout: `marketplace.json` at the repository root registers each plugin,
 and every plugin lives in its own folder under `plugins/` with its own `plugin.json`.
@@ -136,7 +144,7 @@ used, so "it worked" is a false positive for the skill. This plugin now ships `m
 user-level Decodo server in `~/.cursor/mcp.json` has the same effect independently.
 
 To test the **skill**, ask for a target outside the enabled toolsets (default `web,search` — so
-an Amazon or Reddit request routes to the CLI), or disable the server: Settings → MCP toggle, or
+an Amazon or Walmart request routes to the CLI), or disable the server: Settings → MCP toggle, or
 move `~/.cursor/mcp.json` aside, then reload.
 
 To tell the two apart afterwards, grep the current log directory: `mcpToolCall bubble` is MCP, a
