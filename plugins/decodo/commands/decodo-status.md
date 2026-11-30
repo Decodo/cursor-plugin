@@ -1,6 +1,6 @@
 ---
 name: decodo-status
-description: Report which Decodo surfaces are live in this session — MCP tools, CLI version and auth, enabled toolsets — without scraping anything.
+description: Report which Decodo surfaces are live in this session — MCP tools, CLI version and auth — without scraping anything.
 ---
 
 # Decodo status
@@ -12,9 +12,14 @@ Diagnose, do not fix. Report what is true, then name the single next step if som
 Check your own tool list for Decodo tools. Report:
 
 - **Tools present?** yes / no
-- **Which ones**, and therefore which toolsets are enabled (`scrape_as_markdown`/`screenshot`/`map`/`crawl_*` →
-  `web`; `search`/`google_search` → `search`; `amazon_*`/`walmart_*`/`target_*` →
-  `ecommerce`; `tiktok_*`/`youtube_*` → `social_media`; `chatgpt`/`google_ai_mode` → `ai`).
+- **Which ones.** The server serves a fixed set of 8 and takes no configuration, so report it as
+  a count against that list:
+  - `scrape_as_markdown`, `screenshot`, `map`, `search`
+  - `crawl_start`, `crawl_status`, `crawl_results`, `crawl_cancel`
+
+  Fewer than 8 means a partial load, not a setting. There is no Amazon, Walmart, Target,
+  TikTok, YouTube, `google_search` or `google_ai_mode` tool — those are CLI-only, and their
+  absence is never a fault to report.
 
 Do not call a tool just to test it — that bills a request. Presence in the tool list is the
 check.
@@ -30,7 +35,7 @@ Scraper API request failed (401): Authentication failed.
 ```
 
 So report the MCP lane as "connected — token unverified", and if the user has seen that 401,
-treat it as an unset or wrong `DECODO_AUTH_TOKEN`, not as a Decodo outage. Verified Aug 2026.
+treat it as an unset or wrong `DECODO_AUTH_TOKEN`, not as a Decodo outage. Verified Nov 2026.
 
 ## CLI lane
 
@@ -57,7 +62,7 @@ Give the user a short table — surface, state, next step — and nothing else:
 
 | Surface | State |
 |---|---|
-| MCP | tools present, toolsets `web,search` |
+| MCP | 8/8 tools present |
 | CLI | v3.0.0, API key configured (unvalidated) |
 
 If both lanes are live, say so and note that plain scrape, search and map will go through MCP while

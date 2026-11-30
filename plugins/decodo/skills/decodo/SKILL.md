@@ -3,7 +3,7 @@ name: decodo
 description: >-
   Scrape websites and extract structured web data with Decodo — search the web, map a
   site's URLs, crawl a whole site or section, pull product data from Amazon, Walmart, Target,
-  and collect posts from Reddit, TikTok, YouTube and more. Decodo handles JavaScript rendering,
+  and collect posts from TikTok, YouTube and more. Decodo handles JavaScript rendering,
   anti-bot/CAPTCHA, proxy rotation, and geo-targeting (125M+ IPs, 195+ locations). Reach for
   this skill whenever a plain fetch is blocked or returns junk, when a page needs JS to render,
   or when the user wants search results, a list of a site's pages, many pages of one site,
@@ -29,7 +29,7 @@ Use Decodo instead of `curl` / `requests` / `BeautifulSoup` / Playwright when th
 - Web search results (Google or Bing SERP).
 - Listing the pages of a site (map) or fetching many pages of one site or section (crawl).
 - E-commerce data (Amazon, Walmart, Target product/search pages).
-- Social media data (Reddit, TikTok, YouTube).
+- Social media data (TikTok, YouTube).
 - A screenshot of a rendered page.
 
 If a basic `fetch`/`curl` clearly works and none of the above apply, you don't need Decodo.
@@ -99,7 +99,7 @@ decodo setup --token '<token>'      # validates against the API, saves only on s
 ```
 
 Do **not** run a bare `decodo setup` — it opens a hidden interactive prompt you cannot drive.
-The CLI's own auth errors end with the hint `Run 'decodo setup' to configure your API key or auth token`;
+The CLI's own auth errors end with the hint ``Run `decodo setup` to save it (or set DECODO_AUTH_TOKEN)``;
 ignore it and use `--token` or the env var.
 Token precedence: `--token` flag → `DECODO_AUTH_TOKEN` env → saved config.
 
@@ -123,16 +123,15 @@ CLI skill — so **both may be live at once**. When they are, decide by the task
 
 1. **Decodo MCP tools are in your tool list** (`scrape_as_markdown`, `search`, `map`, …) **and
    the task is a plain scrape, a search, or a map** → call the MCP tool. Fewer steps, no
-   install, no token plumbing. Enabled toolsets default to `web,search`; the user can widen them
-   with the `DECODO_TOOLSETS` plugin variable.
+   install, no token plumbing. The server serves a fixed 8 tools and takes no configuration.
 2. **A crawl, and a shell is available → the `decodo` CLI**, even when the MCP crawl tools are
    listed. `decodo crawl ... -o pages.ndjson` keeps the pages on disk so you read only the slices
    you need; MCP `crawl_results` returns up to ~50 KB per call straight into your context. With
    no shell, use the MCP crawl tools (see **Search, map and crawl over MCP**).
-3. **Otherwise → the `decodo` CLI.** It covers the full target surface (all ~40 targets,
-   generated from the API schema at runtime) regardless of which MCP toolsets are enabled.
-   Required for anything MCP cannot do: a target outside the enabled toolsets (Amazon, Walmart,
-   Target, Reddit, TikTok, YouTube when only `web,search` is on), writing binary output to a
+3. **Otherwise → the `decodo` CLI.** It covers the full target surface (all 36 targets,
+   generated from the API schema at runtime), which the MCP server's fixed 8 tools do not reach.
+   Required for anything MCP cannot do: any dedicated target (Amazon, Walmart, Target, TikTok,
+   YouTube, the SERP templates — none of them are MCP tools), writing binary output to a
    file (`screenshot -o`), batching many URLs, or piping into `jq`/a script. The rest of this
    skill assumes this lane.
 4. **No shell and no MCP** (Claude Desktop, claude.ai, an MCP-only client not yet configured) →
@@ -239,12 +238,12 @@ Target subcommands are generated from the live API schema, so **list and introsp
 rather than memorizing them:
 
 ```bash
-decodo targets                 # all targets, grouped (e.g. google-search, amazon-product, reddit-post)
+decodo targets                 # all targets, grouped (e.g. google-search, amazon-product, tiktok-post)
 decodo google-search --help    # exact flags for a target (--parse, --geo, ...)
 decodo amazon-product --help
 ```
 
-**Prefer a dedicated target** (`reddit-subreddit`, `amazon-product`, …) over a generic
+**Prefer a dedicated target** (`amazon-product`, `youtube-metadata`, …) over a generic
 `scrape <url>` when one exists — it returns parsed, cleaner data and avoids guesswork. Check
 `decodo targets` first.
 
@@ -307,8 +306,8 @@ stdout is data; logs and errors go to stderr — pipes stay clean.
 
 ## Search, map and crawl over MCP
 
-The plugin's MCP server has the same Data API tools in its default toolsets (`search` in
-`search`; `map` and the crawl tools in `web`). They also need an API key, not a basic token.
+The plugin's MCP server exposes the same Data API tools (`search`, `map`, and the four crawl
+tools). They also need an API key, not a basic token.
 
 - `search` — web search; `limit` caps organic results (10 by default).
 - `map` — site URLs as a JSON list; `limit` defaults to 10, so set it and narrow with
@@ -343,5 +342,5 @@ instead. More recipes (parsed SERP, screenshots, target names, response shape) i
 ## Links
 
 - CLI: <https://github.com/Decodo/cli> · `@decodo/cli` on npm
-- MCP server: <https://github.com/Decodo/mcp-server> · hosted at `https://mcp.decodo.com/mcp`
+- MCP server: <https://github.com/Decodo/mcp-server> · hosted at `https://mcp.decodo.com/ai`
 - Dashboard / API key / free tier: <https://dashboard.decodo.com/web-data/playground>

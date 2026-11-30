@@ -25,6 +25,12 @@ variable is unset — so Cursor shows the server healthy with its full tool list
 real call fails. Read a 401 here as a missing or wrong credential, never as a Decodo outage, and never
 as a reason to retry the same call.
 
+**No Decodo tools at all is a different fault.** The endpoint takes no query parameters and
+always serves the same 8 tools, so an empty tool list is never a configuration problem. It means
+the plugin did not load or the window needs reloading — or, if the `Authorization` header is
+absent entirely rather than merely wrong, the server answers `tools/list` with `Unauthorized`.
+A *wrong* token still lists all 8 tools; only a *missing* header hides them.
+
 The fix is a **plugin variable**, not `decodo setup` — the CLI's config is a separate store and
 writing to it will not help. Tell the user:
 
@@ -44,9 +50,9 @@ fall back to fetching the target site directly with `curl`, `requests`, or a hea
 see the substitution ban in the `decodo` skill. A blocked page parsed as if it were real data is
 worse than reporting the failure.
 
-If a Decodo MCP tool you need is missing rather than failing, it is outside the enabled toolsets
-(default `web,search`). Use the CLI for that target instead of asking the user to widen
-`DECODO_TOOLSETS` — the CLI covers all of them at no context cost.
+If a Decodo MCP tool you need is missing rather than failing, it does not exist — the MCP
+server is scrape, search, map, crawl and screenshot, and nothing else. Use the CLI for that
+target; it covers all 36 at no context cost.
 
 ## Zero-install first
 
@@ -140,7 +146,7 @@ only whether something is set, never whether it works. Do not use it to confirm 
 validate a token, run `decodo setup --token '<token>'` — it verifies against the API and writes
 nothing on failure.
 
-Both auth errors end with the hint `Run 'decodo setup' to configure your API key or auth token`.
+Both auth errors end with the hint ``Run `decodo setup` to save it (or set DECODO_AUTH_TOKEN)``.
 **Ignore that hint** — a bare `decodo setup` opens an interactive prompt you cannot drive
 (see above). Use `decodo setup --token '<token>'` or `export DECODO_AUTH_TOKEN='<token>'`.
 

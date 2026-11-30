@@ -132,8 +132,8 @@ with open(path, 'w') as f:
   echo "     grep -ri loadUserLocalPlugin \"\$LOGS/\$(ls -t \"\$LOGS\" | head -1)\""
   echo ""
   echo "  Note: with the MCP server configured, plain scrape/search requests go through MCP"
-  echo "  tools, not the CLI skill. To exercise the skill, leave DECODO_TOOLSETS unset and ask"
-  echo "  for a target outside web,search (e.g. an Amazon product), or disable the server."
+  echo "  tools, not the CLI skill. To exercise the skill, ask for a dedicated target the MCP"
+  echo "  server does not expose (e.g. an Amazon product), or disable the server."
 }
 
 case "${1:-}" in

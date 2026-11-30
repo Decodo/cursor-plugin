@@ -12,7 +12,7 @@ everywhere else — a Web Data API **key**, or on older plans a **basic auth tok
 ## Target names
 
 The API uses **snake_case** target values (`universal`, `google_search`, `amazon_product`,
-`bing_search`, `reddit_post`, …) — the CLI's kebab-case names (`google-search`) map directly to
+`bing_search`, `tiktok_post`, …) — the CLI's kebab-case names (`google-search`) map directly to
 these. Full list and per-target params: <https://help.decodo.com/docs/web-scraping-api-targets>
 and <https://help.decodo.com/docs/web-scraping-api-parameters>.
 
