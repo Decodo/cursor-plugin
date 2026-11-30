@@ -21,6 +21,12 @@ Check your own tool list for Decodo tools. Report:
   TikTok, YouTube, `google_search` or `google_ai_mode` tool — those are CLI-only, and their
   absence is never a fault to report.
 
+- **Which credential.** A basic auth token runs `scrape_as_markdown` and `screenshot`, but
+  `search`, `map` and the four `crawl_*` tools reject it with `This tool needs a Decodo API
+  key; Basic authentication tokens cannot use the Web Data API.` So "8/8 tools present" on a
+  basic token still means half of them fail on first use. If the CLI lane reports `token:`
+  rather than `api key:`, assume the MCP lane has the same credential and say so.
+
 Do not call a tool just to test it — that bills a request. Presence in the tool list is the
 check.
 
@@ -62,7 +68,7 @@ Give the user a short table — surface, state, next step — and nothing else:
 
 | Surface | State |
 |---|---|
-| MCP | 8/8 tools present |
+| MCP | 8/8 tools present, API key — token unverified |
 | CLI | v3.0.0, API key configured (unvalidated) |
 
 If both lanes are live, say so and note that plain scrape, search and map will go through MCP while

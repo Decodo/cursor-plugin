@@ -1,14 +1,14 @@
 # Decodo plugins for Cursor
 
 Cursor plugin marketplace repository for [Decodo](https://decodo.com) — web scraping, SERP, and
-e-commerce data for AI agents. Decodo handles JavaScript rendering, anti-bot and CAPTCHA, proxy
+eCommerce data for AI agents. Decodo handles JavaScript rendering, anti-bot and CAPTCHA, proxy
 rotation, and geo-targeting across 125M+ IPs in 195+ locations.
 
 ## Plugins
 
 | Plugin | Description |
 | --- | --- |
-| [`decodo`](plugins/decodo) | Web scraping, SERP, and e-commerce data via the hosted Decodo MCP server and the Decodo CLI |
+| [`decodo`](plugins/decodo) | Web scraping, SERP, and eCommerce data via the hosted Decodo MCP server and the Decodo CLI |
 
 ## Install
 

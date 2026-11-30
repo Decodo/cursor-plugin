@@ -3,8 +3,14 @@
 **In Cursor, this plugin already ships the server** — `mcp.json` declares it at
 `https://mcp.decodo.com/ai` (a fixed 8 tools, nothing to configure), and it reads the
 `DECODO_AUTH_TOKEN` plugin variable (Settings → Plugins → Decodo) or the environment variable of
-the same name. Nothing below is needed there; use this file for **other clients**, which can
-reach the wider toolset-scoped endpoint described next.
+the same name. Nothing below is needed there; use this file for **other clients**.
+
+**Two endpoints, two surfaces.** `https://mcp.decodo.com/ai` serves a fixed 8 tools (scrape,
+screenshot, map, search and the four crawl tools) and ignores any `toolsets` parameter — that
+is what this plugin ships, so Cursor users never see Amazon, YouTube or SERP tools.
+`https://mcp.decodo.com/mcp`, used everywhere below, is the wider toolset-scoped endpoint with
+five toolsets. Other clients can point at either; pick `/mcp` if you want the dedicated targets
+as tool calls, `/ai` if you want a small tool list.
 
 Use this when the host has **no shell** (Claude Desktop, claude.ai) or when you prefer tool-call
 native scraping over the CLI. Decodo's MCP server is hosted at `https://mcp.decodo.com/mcp` and
