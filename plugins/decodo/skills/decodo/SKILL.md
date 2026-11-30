@@ -28,7 +28,7 @@ Use Decodo instead of `curl` / `requests` / `BeautifulSoup` / Playwright when th
 - A plain fetch returned a 403/429/empty body/CAPTCHA challenge.
 - Web search results (Google or Bing SERP).
 - Listing the pages of a site (map) or fetching many pages of one site or section (crawl).
-- E-commerce data (Amazon, Walmart, Target product/search pages).
+- eCommerce data (Amazon, Walmart, Target product/search pages).
 - Social media data (TikTok, YouTube).
 - A screenshot of a rendered page.
 
