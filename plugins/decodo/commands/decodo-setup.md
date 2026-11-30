@@ -49,8 +49,8 @@ tool is available (such as `AskUserQuestion`), use it:
 The MCP server is declared in this plugin's `mcp.json`; it needs the token as a plugin variable.
 This is a UI step you cannot do for the user — tell them:
 
-> In the Cursor dashboard: Plugins → Decodo → **Configure** → set **DECODO_AUTH_TOKEN** to your
-> token, then reload the window.
+> Cursor → Settings → Plugins → Decodo → set **DECODO_AUTH_TOKEN** to your token, then reload
+> the window.
 
 Optionally also set **DECODO_TOOLSETS** (default `web,search`; available `web`, `search`,
 `ecommerce`, `social_media`, `ai`). Every enabled tool's schema is resident in every request, so
@@ -58,7 +58,7 @@ widen it only when the user actually needs those targets — the CLI covers all 
 the context cost.
 
 `DECODO_AUTH_TOKEN` in the environment also resolves, and takes precedence over the plugin
-variable. That is the fallback if the dashboard is unavailable.
+variable. That is the fallback if the Settings UI is unavailable.
 
 Confirm by reloading and checking that Decodo tools appear in the tool list.
 

@@ -35,11 +35,10 @@ problem, not an auth one: clear the variable to fall back to the declared defaul
 The fix is a **plugin variable**, not `decodo setup` — the CLI's config is a separate store and
 writing to it will not help. Tell the user:
 
-> In the Cursor dashboard: Plugins → Decodo → **Configure** → set **DECODO_AUTH_TOKEN**, then
-> reload the window.
+> Cursor → Settings → Plugins → Decodo → set **DECODO_AUTH_TOKEN**, then reload the window.
 
 An exported `DECODO_AUTH_TOKEN` also resolves and takes precedence, but Cursor only inherits
-environment variables when it is launched from a shell, so the dashboard route is the reliable
+environment variables when it is launched from a shell, so the Settings route is the reliable
 one. API keys come from <https://dashboard.decodo.com/web-data/playground> (free account = up to 10K
 requests, no card).
 

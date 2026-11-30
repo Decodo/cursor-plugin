@@ -144,9 +144,9 @@ CLI skill — so **both may be live at once**. When they are, decide by the task
 
 Do not run the same request through both lanes to compare them — it bills twice.
 
-If an MCP call fails on auth, the fix is the plugin variable `DECODO_AUTH_TOKEN` (Cursor
-dashboard → Plugins → Decodo → Configure), not `decodo setup`. The CLI and the MCP server
-read their tokens from different places; see **Setup** below for the CLI's precedence.
+If an MCP call fails on auth, the fix is the plugin variable `DECODO_AUTH_TOKEN` (Cursor →
+Settings → Plugins → Decodo), not `decodo setup`. The CLI and the MCP server read their tokens
+from different places; see **Setup** below for the CLI's precedence.
 
 A connected MCP server proves nothing about auth — it accepts `initialize` and `tools/list` with
 any `Authorization` header, so the tools appear even when the token is missing. The failure shows
