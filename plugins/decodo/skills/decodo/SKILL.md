@@ -7,7 +7,7 @@ description: >-
   anti-bot/CAPTCHA, proxy rotation, and geo-targeting (125M+ IPs, 195+ locations). Reach for
   this skill whenever a plain fetch is blocked or returns junk, when a page needs JS to render,
   or when the user wants search results, a list of a site's pages, many pages of one site,
-  e-commerce data, SERP data, or social media data — instead of curl, requests, BeautifulSoup,
+  eCommerce data, SERP data, or social media data — instead of curl, requests, BeautifulSoup,
   Playwright, Puppeteer, or a hand-written crawler.
 license: MIT
 ---
@@ -16,9 +16,10 @@ license: MIT
 
 Decodo is a web scraping API that returns clean web data without you managing proxies,
 browsers, or anti-bot logic. This skill teaches you to reach for it through the **`decodo`
-CLI** (full target surface), the **hosted MCP server** (zero-install, ships with this plugin),
-or the **raw HTTP API** (fallback). Read **Choosing a surface** before you run anything — the
-two main lanes overlap, and which one you pick is decided by the task, not by habit.
+CLI** (all 36 targets), the **hosted MCP server** (8 tools, zero-install, ships with this
+plugin), or the **raw HTTP API** (fallback). Read **Choosing a surface** before you run
+anything — the two lanes are not interchangeable. MCP is the narrow one: it does plain
+scraping, web search, map and crawl, and nothing else. Every dedicated target lives on the CLI.
 
 ## When to use Decodo
 
@@ -121,13 +122,19 @@ npm install -g @decodo/cli                                # any platform
 Three surfaces, one credential. This plugin ships two of them — the MCP server (`mcp.json`) and this
 CLI skill — so **both may be live at once**. When they are, decide by the task, in this order:
 
-1. **Decodo MCP tools are in your tool list** (`scrape_as_markdown`, `search`, `map`, …) **and
-   the task is a plain scrape, a search, or a map** → call the MCP tool. Fewer steps, no
-   install, no token plumbing. The server serves a fixed 8 tools and takes no configuration.
+1. **Decodo MCP tools are in your tool list and the task is a plain scrape, a search, or a
+   map** → call the MCP tool. Fewer steps, no install, no token plumbing. The server takes no
+   configuration and serves exactly these 8:
+
+   `scrape_as_markdown` · `screenshot` · `map` · `search` ·
+   `crawl_start` · `crawl_status` · `crawl_results` · `crawl_cancel`
+
+   If what you need is not on that list, it is not on MCP at all — skip to step 3. Do not
+   probe for a tool, and do not ask the user to enable one; nothing widens this set.
 2. **A crawl, and a shell is available → the `decodo` CLI**, even when the MCP crawl tools are
    listed. `decodo crawl ... -o pages.ndjson` keeps the pages on disk so you read only the slices
    you need; MCP `crawl_results` returns up to ~50 KB per call straight into your context. With
-   no shell, use the MCP crawl tools (see **Search, map and crawl over MCP**).
+   no shell, use the MCP crawl tools (see **Using the MCP tools**).
 3. **Otherwise → the `decodo` CLI.** It covers the full target surface (all 36 targets,
    generated from the API schema at runtime), which the MCP server's fixed 8 tools do not reach.
    Required for anything MCP cannot do: any dedicated target (Amazon, Walmart, Target, TikTok,
@@ -140,6 +147,24 @@ CLI skill — so **both may be live at once**. When they are, decide by the task
    `curl` against Decodo's API (`https://data.decodo.com/v1/...` with an API key, or
    `https://scraper-api.decodo.com/v2/scrape` with a basic auth token). It is never permission to `curl` the target site directly; all three surfaces are
    Decodo.
+
+### What the MCP lane cannot do
+
+The hosted endpoint is deliberately narrow, and nothing widens it — there is no toolsets
+setting any more. If the task needs any of these, it is a CLI task, full stop:
+
+| Need | Why MCP can't | Use instead |
+| --- | --- | --- |
+| A parsed SERP — `organic`, `people_also_ask`, `top_stories` | MCP `search` returns ranked title/link/description only | `decodo google-search "q" --parse` |
+| Bing results | there is no Bing tool | `decodo bing-search "q" --parse` |
+| Amazon, Walmart, Target, TikTok, YouTube, and every other dedicated target | none of them are MCP tools | `decodo targets`, then e.g. `decodo amazon-product B09H74FXNW --parse` |
+| A screenshot written to a file | MCP `screenshot` takes only `url` and `geo` and returns the image inline | `decodo screenshot <url> -o shot.png` |
+| A crawl bigger than your context | `crawl_results` streams ~50 KB per call straight into context | `decodo crawl ... -o pages.ndjson`, then slice with `jq` |
+| `--max-duration` or `--content-format` on a crawl | not in the MCP schema | `decodo crawl --max-duration <s> --content-format markdown\|html` |
+| Batching many URLs, or piping into `jq`/a script | one call per tool invocation | any CLI command |
+
+`google_search` and `google_travel_hotels` **used to** be MCP tools and are not any more. If you
+remember them, that memory is stale.
 
 Do not run the same request through both lanes to compare them — it bills twice.
 
@@ -304,22 +329,39 @@ stdout is data; logs and errors go to stderr — pipes stay clean.
 | 6 | Timeout | Retry with backoff |
 | 7 | Network/server error, or a `faulted` crawl | Retry with backoff |
 
-## Search, map and crawl over MCP
+## Using the MCP tools
 
-The plugin's MCP server exposes the same Data API tools (`search`, `map`, and the four crawl
-tools). They also need an API key, not a basic token.
+All 8, with their real parameters. `search`, `map` and the crawl tools run on the Data API and
+need an **API key** — a basic auth token is rejected with `This tool needs a Decodo API key;
+Basic authentication tokens cannot use the Web Data API.` `scrape_as_markdown` and `screenshot`
+accept either credential.
 
-- `search` — web search; `limit` caps organic results (10 by default).
+| Tool | Parameters (required first) |
+| --- | --- |
+| `scrape_as_markdown` | `url`, `geo`, `locale`, `jsRender`, `tokenLimit` |
+| `screenshot` | `url`, `geo` |
+| `search` | `query`, `geo`, `locale`, `page`, `limit` |
+| `map` | `url`, `limit`, `sitemap`, `domainFilter`, `selectPaths`, `excludePaths`, `geo`, `locale` |
+| `crawl_start` | `url`, `limit`, `maxDepth`, `sitemap`, `domainFilter`, `selectPaths`, `excludePaths`, `geo`, `locale` |
+| `crawl_status`, `crawl_cancel` | `crawlId` |
+| `crawl_results` | `crawlId`, `cursor`, `limit` |
+
+- `scrape_as_markdown` — set `jsRender` when the page needs JS to render, and `tokenLimit` to
+  cap what comes back (about 45,000 characters by default).
+- `search` — ranked web results, **not** a parsed SERP. `limit` defaults to 10. To read a
+  result, pass its `link` to `scrape_as_markdown`. For SERP structure, use the CLI.
 - `map` — site URLs as a JSON list; `limit` defaults to 10, so set it and narrow with
   `selectPaths` / `excludePaths`. Then `scrape_as_markdown` only the pages you need.
 - Crawl is async, in four tools. Prefer the CLI when you have a shell (see **Choosing a
   surface**); use these when you don't:
-  1. `crawl_start` with `url`, a `limit` and path filters → returns `crawl_id` at once.
-  2. `crawl_status` with `crawlId` → poll every 10–30 s, doing other work in between,
-     until `status` is no longer `pending`.
-  3. `crawl_results` with `crawlId` → about 50 KB per call. Pass `nextCursor` back as `cursor`
-     until it is missing. A long page is split across calls; `contentPart` gives the range.
-  4. `crawl_cancel` with `crawlId` → stop early; pages crawled so far stay readable.
+  1. `crawl_start` with `url`, a `limit` and path filters → returns the crawl id at once.
+     Pass it back as `crawlId`.
+  2. `crawl_status` → poll every 10–30 s, doing other work in between, until `status` is no
+     longer `pending`.
+  3. `crawl_results` → about 50 KB and up to `limit` pages (10 by default) per call. Pass
+     `nextCursor` back as `cursor` until it is missing. A long page is split across calls;
+     `contentPart` gives the range.
+  4. `crawl_cancel` → stop early; pages crawled so far stay readable.
 
 Read one `crawl_results` page at a time and keep only what the task needs, rather than
 collecting every page before you start.

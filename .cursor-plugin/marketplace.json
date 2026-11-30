@@ -6,13 +6,13 @@
   },
   "metadata": {
     "description": "Web data plugins by Decodo: scraping, SERP, and eCommerce extraction",
-    "version": "0.4.1"
+    "version": "0.4.2"
   },
   "plugins": [
     {
       "name": "decodo",
       "source": "./plugins/decodo",
-      "description": "Web scraping, SERP, and e-commerce data for AI agents via the hosted Decodo MCP server and the Decodo CLI"
+      "description": "Web scraping, SERP, and eCommerce data for AI agents via the hosted Decodo MCP server and the Decodo CLI"
     }
   ]
 }

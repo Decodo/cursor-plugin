@@ -16,7 +16,9 @@ Run both checks before asking the user for anything:
 decodo whoami 2>&1 || npx -y @decodo/cli whoami 2>&1
 ```
 
-And look at your own tool list for Decodo MCP tools (`scrape_as_markdown`, `google_search`, …).
+And look at your own tool list for Decodo MCP tools: `scrape_as_markdown`, `screenshot`, `map`,
+`search` and the four `crawl_*` tools. There are exactly 8 and nothing widens the set, so the
+absence of a dedicated target like `google_search` or `amazon_product` is expected, not a fault.
 
 Report the result as a two-line status, then continue only for the parts that are missing:
 
