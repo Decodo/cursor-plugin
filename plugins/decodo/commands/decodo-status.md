@@ -12,7 +12,8 @@ Diagnose, do not fix. Report what is true, then name the single next step if som
 Check your own tool list for Decodo tools. Report:
 
 - **Tools present?** yes / no
-- **Which ones**, and therefore which toolsets are enabled:
+- **Which ones**, and therefore which toolsets are enabled. Unset means `web,search`, the
+  default declared in `plugin.json`:
   - `scrape_as_markdown`/`screenshot`/`map`/`crawl_*` → `web`
   - `search`/`google_search`/`google_travel_hotels` → `search`
   - `amazon_*`/`walmart_*`/`target_search`/`tiktok_shop_*` → `ecommerce`
