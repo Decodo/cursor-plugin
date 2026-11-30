@@ -19,16 +19,17 @@ data instead of a 403.
 | --- | --- | --- |
 | Install | none | none (`npx`) or one installer command |
 | Needs a shell | no | yes |
-| Coverage | the toolsets you enable | every target, always |
+| Coverage | 8 fixed tools: scrape, search, map, crawl, screenshot | every target, always |
 | Best for | plain scrape, search and map | crawls, retail, social, screenshots to file, batches, `jq` |
 
 Both ship enabled. The skill routes plain scrape, search and map through MCP and everything else
 through the CLI, so you don't have to think about it. Crawls go through the CLI when a shell is
 available, because it writes pages to a file instead of into the agent's context.
 
-The MCP server defaults to the `web,search` toolsets. Widen it with `DECODO_TOOLSETS` (`web`,
-`search`, `ecommerce`, `social_media`, `ai`) only if you want those targets as direct tool calls
-— every enabled tool costs context in every request, and the CLI already covers all of them.
+The MCP server exposes a fixed set of 8 tools — `scrape_as_markdown`, `screenshot`, `map`,
+`search`, and the four `crawl_*` tools. There is nothing to configure and no way to widen it.
+Dedicated targets (Amazon, Walmart, Target, TikTok, YouTube, SERP templates) are CLI-only, which
+keeps the tool list small — every tool costs context in every request.
 
 ## Setup
 
@@ -114,7 +115,7 @@ through them. Common cases:
 | --- | --- |
 | Server shows connected, but every call returns `Scraper API request failed (401)` | `DECODO_AUTH_TOKEN` is unset or wrong. The server accepts any `Authorization` header at connect time, so the tool list appears either way — connected is not authenticated |
 | No Decodo tools in the tool list | The window needs reloading, or the plugin didn't load |
-| MCP works, but no Amazon/YouTube tools | Those live in the `ecommerce`/`social_media` toolsets — the CLI covers them without widening `DECODO_TOOLSETS` |
+| MCP works, but there is no Amazon/YouTube tool | There never is — the MCP server is scrape/search/map/crawl/screenshot only. Dedicated targets go through the CLI |
 | `No API key or auth token found.` after upgrading from CLI 0.x | Config location changed; the rule migrates it |
 | `EACCES` on `npm install -g` | Use the `curl` installer instead |
 | Old version after upgrading | Two installs on `PATH`; `where decodo` to find both |
@@ -125,7 +126,7 @@ would reject, so treat it as "a token is configured", not "authentication works"
 ## Links
 
 - CLI: [Decodo/cli](https://github.com/Decodo/cli) · [`@decodo/cli`](https://www.npmjs.com/package/@decodo/cli)
-- MCP server: [Decodo/mcp-server](https://github.com/Decodo/mcp-server) · hosted at `https://mcp.decodo.com/mcp`
+- MCP server: [Decodo/mcp-server](https://github.com/Decodo/mcp-server) · hosted at `https://mcp.decodo.com/ai`
 - Docs: [help.decodo.com](https://help.decodo.com)
 
 ## License

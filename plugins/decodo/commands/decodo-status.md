@@ -1,6 +1,6 @@
 ---
 name: decodo-status
-description: Report which Decodo surfaces are live in this session — MCP tools, CLI version and auth, enabled toolsets — without scraping anything.
+description: Report which Decodo surfaces are live in this session — MCP tools, CLI version and auth — without scraping anything.
 ---
 
 # Decodo status
@@ -12,16 +12,14 @@ Diagnose, do not fix. Report what is true, then name the single next step if som
 Check your own tool list for Decodo tools. Report:
 
 - **Tools present?** yes / no
-- **Which ones**, and therefore which toolsets are enabled. Unset means `web,search`, the
-  default declared in `plugin.json`:
-  - `scrape_as_markdown`/`screenshot`/`map`/`crawl_*` → `web`
-  - `search`/`google_search`/`google_travel_hotels` → `search`
-  - `amazon_*`/`walmart_*`/`target_search`/`tiktok_shop_*` → `ecommerce`
-  - `youtube_*` → `social_media`
-  - `google_ai_mode` → `ai`
+- **Which ones.** The server serves a fixed set of 8 and takes no configuration, so report it as
+  a count against that list:
+  - `scrape_as_markdown`, `screenshot`, `map`, `search`
+  - `crawl_start`, `crawl_status`, `crawl_results`, `crawl_cancel`
 
-  Note that `tiktok_shop_*` sit in `ecommerce`, not `social_media`, and `social_media` is
-  YouTube only.
+  Fewer than 8 means a partial load, not a setting. There is no Amazon, Walmart, Target,
+  TikTok, YouTube, `google_search` or `google_ai_mode` tool — those are CLI-only, and their
+  absence is never a fault to report.
 
 Do not call a tool just to test it — that bills a request. Presence in the tool list is the
 check.
@@ -64,7 +62,7 @@ Give the user a short table — surface, state, next step — and nothing else:
 
 | Surface | State |
 |---|---|
-| MCP | tools present, toolsets `web,search` |
+| MCP | 8/8 tools present |
 | CLI | v3.0.0, API key configured (unvalidated) |
 
 If both lanes are live, say so and note that plain scrape, search and map will go through MCP while

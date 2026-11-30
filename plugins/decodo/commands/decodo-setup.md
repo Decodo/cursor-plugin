@@ -52,12 +52,9 @@ This is a UI step you cannot do for the user — tell them:
 > Cursor → Settings → Plugins → Decodo → set **DECODO_AUTH_TOKEN** to your token, then reload
 > the window.
 
-**DECODO_TOOLSETS** is optional — leave it unset and the plugin manifest supplies its declared
-default of `web,search`. The `mcp.json` URL carries a bare `${DECODO_TOOLSETS}` for that reason;
-the default lives in `plugin.json`, not in the URL. Set it only to widen the surface (available:
-`web`, `search`, `ecommerce`, `social_media`, `ai`). Every enabled tool's schema is resident in
-every request, so widen it only when the user actually needs those targets — the CLI covers all
-of them without the context cost.
+That is the only variable. The server endpoint takes no parameters and always serves the same 8
+tools — `scrape_as_markdown`, `screenshot`, `map`, `search`, and the four `crawl_*` tools.
+Everything else (Amazon, Walmart, Target, TikTok, YouTube, SERP templates) is CLI-only.
 
 `DECODO_AUTH_TOKEN` in the environment also resolves, and takes precedence over the plugin
 variable. That is the fallback if the Settings UI is unavailable.

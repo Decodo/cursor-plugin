@@ -123,16 +123,15 @@ CLI skill — so **both may be live at once**. When they are, decide by the task
 
 1. **Decodo MCP tools are in your tool list** (`scrape_as_markdown`, `search`, `map`, …) **and
    the task is a plain scrape, a search, or a map** → call the MCP tool. Fewer steps, no
-   install, no token plumbing. Enabled toolsets default to `web,search`; the user can widen them
-   with the `DECODO_TOOLSETS` plugin variable.
+   install, no token plumbing. The server serves a fixed 8 tools and takes no configuration.
 2. **A crawl, and a shell is available → the `decodo` CLI**, even when the MCP crawl tools are
    listed. `decodo crawl ... -o pages.ndjson` keeps the pages on disk so you read only the slices
    you need; MCP `crawl_results` returns up to ~50 KB per call straight into your context. With
    no shell, use the MCP crawl tools (see **Search, map and crawl over MCP**).
 3. **Otherwise → the `decodo` CLI.** It covers the full target surface (all 36 targets,
-   generated from the API schema at runtime) regardless of which MCP toolsets are enabled.
-   Required for anything MCP cannot do: a target outside the enabled toolsets (Amazon, Walmart,
-   Target, TikTok, YouTube when only `web,search` is on), writing binary output to a
+   generated from the API schema at runtime), which the MCP server's fixed 8 tools do not reach.
+   Required for anything MCP cannot do: any dedicated target (Amazon, Walmart, Target, TikTok,
+   YouTube, the SERP templates — none of them are MCP tools), writing binary output to a
    file (`screenshot -o`), batching many URLs, or piping into `jq`/a script. The rest of this
    skill assumes this lane.
 4. **No shell and no MCP** (Claude Desktop, claude.ai, an MCP-only client not yet configured) →
@@ -307,8 +306,8 @@ stdout is data; logs and errors go to stderr — pipes stay clean.
 
 ## Search, map and crawl over MCP
 
-The plugin's MCP server has the same Data API tools in its default toolsets (`search` in
-`search`; `map` and the crawl tools in `web`). They also need an API key, not a basic token.
+The plugin's MCP server exposes the same Data API tools (`search`, `map`, and the four crawl
+tools). They also need an API key, not a basic token.
 
 - `search` — web search; `limit` caps organic results (10 by default).
 - `map` — site URLs as a JSON list; `limit` defaults to 10, so set it and narrow with
@@ -343,5 +342,5 @@ instead. More recipes (parsed SERP, screenshots, target names, response shape) i
 ## Links
 
 - CLI: <https://github.com/Decodo/cli> · `@decodo/cli` on npm
-- MCP server: <https://github.com/Decodo/mcp-server> · hosted at `https://mcp.decodo.com/mcp`
+- MCP server: <https://github.com/Decodo/mcp-server> · hosted at `https://mcp.decodo.com/ai`
 - Dashboard / API key / free tier: <https://dashboard.decodo.com/web-data/playground>
