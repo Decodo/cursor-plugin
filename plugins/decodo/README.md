@@ -48,7 +48,7 @@ npx -y @decodo/cli setup --token '<token>'  # CLI only, saved to ~/.config/decod
 
 The value can be a Web Data API key or, on older plans, a basic auth token. Search, map and crawl
 need an API key; a basic token works for everything else. The plugin's MCP header
-is `Basic ${DECODO_AUTH_TOKEN}` either way: the hosted server detects the credential type from the
+is `Bearer ${DECODO_AUTH_TOKEN}` either way: the hosted server detects the credential type from the
 value, not from the header scheme.
 
 Or just run `/decodo-setup` and let the agent walk you through it.
