@@ -185,13 +185,14 @@ never fall back to fetching the target site directly.
 ```bash
 decodo scrape https://example.com                  # markdown by default
 decodo scrape https://example.com --country US     # geo-target the request
-decodo search "best web scraping api" | jq -r '.organic[].link'   # web search, JSON
+decodo search "best web scraping api" | jq -r '(.search_results // .organic)[].link'   # web search, JSON
 decodo search "query" --geo DE --locale de-DE --page 2           # geo, locale, next page
 decodo map https://example.com --limit 100                       # site URLs, one per line
 decodo screenshot https://example.com -o shot.png                # PNG must go to a file
 ```
 
-`search` always returns parsed JSON (`organic`, `top_stories`, `people_also_ask`, …) and takes
+`search` always returns parsed JSON (the result list under `search_results` or `organic`,
+whichever the response carries, plus `top_stories`, `people_also_ask`, …) and takes
 only `--geo`, `--locale`, `--page`, `--pretty` and `-o`. It has no `--engine`, `--limit` or
 `--parse` (CLI 2.0+ rejects them with exit `2`). For a specific engine or its full SERP, use the
 `google-search` or `bing-search` target (below), e.g. `decodo bing-search "query" --geo DE --parse`.
