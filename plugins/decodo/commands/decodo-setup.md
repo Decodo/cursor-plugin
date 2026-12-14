@@ -10,11 +10,14 @@ Get the user from nothing to a working Decodo surface. Do not scrape anything in
 
 ## 1. Find out what already works
 
-Run both checks before asking the user for anything:
+Check both lanes before asking the user which one they want:
 
 ```bash
-decodo whoami 2>&1 || npx -y @decodo/cli whoami 2>&1
+command -v decodo >/dev/null 2>&1 && decodo whoami 2>&1
 ```
+
+No output means `decodo` is not on `PATH`, which is not an auth failure. Ask the user before running `npx -y @decodo/cli@3 whoami`: it
+downloads the package from npm.
 
 And look at your own tool list for Decodo MCP tools: `scrape_as_markdown`, `screenshot`, `map`,
 `search` and the four `crawl_*` tools. There are exactly 8 and nothing widens the set, so the
@@ -31,9 +34,10 @@ Report the result as a two-line status, then continue only for the parts that ar
 Both lanes use the same Web Data API key. Older plans only have a basic auth token, which works the same way except for search, map and crawl, which need an API key. Point the user at
 <https://dashboard.decodo.com/web-data/playground> — a free account gives up to 10K requests with no card.
 
-**Never read, `cat`, echo, or log the token**, and never write it into a file the user tracks in
-git. If a token is already configured somewhere, do not extract it to reuse it elsewhere — ask
-for it.
+**You never handle the key.** Do not ask for it in chat and do not use one pasted there (say it
+should be replaced in the dashboard). Do not put it in a command you run. Never read, `cat`,
+echo, or log it, and never write it into a file. If a key is already configured somewhere, do
+not extract it to reuse it elsewhere. The user enters it again themselves, in the steps below.
 
 ## 3. Authenticate the lane the user wants
 
@@ -65,19 +69,22 @@ Confirm by reloading and checking that Decodo tools appear in the tool list.
 
 ### CLI
 
+The user does this step in their own terminal, outside this chat. Tell them to run:
+
 ```bash
-export DECODO_AUTH_TOKEN='<token>'     # session-scoped, no interaction
-decodo setup --token '<token>'         # persist to config, validates against the API
+decodo setup              # hidden prompt; validates against the API, saves only on success
+# without a global install:
+npx @decodo/cli@3 setup
 ```
 
-Never run a bare `decodo setup` — it opens an interactive prompt you cannot drive.
+It saves to the CLI config, which your shell reads too. Do not run `decodo setup` yourself, with
+or without `--token`, and do not `export DECODO_AUTH_TOKEN=...` in a command you run.
 
-Not installed? `npx -y @decodo/cli <command>` needs no install. For a persistent command:
+Not installed? `npx -y @decodo/cli@3 <command>` needs no global install. Ask the user before the
+first `npx` download or install in a session. For a persistent command:
 
 ```bash
-curl -fsSL https://decodo.github.io/cli/install.sh | sh   # macOS / Linux
-irm https://decodo.github.io/cli/install.ps1 | iex        # Windows PowerShell
-npm install -g @decodo/cli                                # any platform
+npm install -g @decodo/cli@3   # any platform
 ```
 
 If install or `PATH` fails, follow the `install.mdc` rule in this plugin — do not improvise, and
@@ -86,11 +93,9 @@ never suggest `sudo npm install -g`.
 ## 4. Prove it works
 
 `decodo whoami` exits **0** on a token the API would reject — it reads local config and makes no
-network call, so it never proves auth. Validate with a real call:
+network call, so it never proves auth. Validate with one cheap live request:
 
 ```bash
-decodo setup --token '<token>'     # verifies against the API, writes nothing on failure
-# or a cheap live request:
 decodo scrape https://example.com
 ```
 

@@ -39,12 +39,14 @@ keeps the tool list small — every tool costs context in every request.
 
 **2. Set `DECODO_AUTH_TOKEN`.** Cursor prompts for it when you install the plugin, or set it
 later under Settings → Plugins → Decodo. That one value authenticates the MCP server and the
-CLI. An exported shell variable also works and takes precedence:
+CLI. To save it in the CLI's own config, run this in your own terminal and paste the key at the
+hidden prompt:
 
 ```bash
-export DECODO_AUTH_TOKEN='<your-token>'     # session-scoped
-npx -y @decodo/cli setup --token '<token>'  # CLI only, saved to ~/.config/decodo
+npx @decodo/cli@3 setup   # saved to ~/.config/decodo
 ```
+
+An exported `DECODO_AUTH_TOKEN` also works and takes precedence. The agent never asks for the key in chat and never runs these for you.
 
 The value can be a Web Data API key or, on older plans, a basic auth token. Search, map and crawl
 need an API key; a basic token works for everything else. The plugin's MCP header
@@ -53,8 +55,8 @@ value, not from the header scheme.
 
 Or just run `/decodo-setup` and let the agent walk you through it.
 
-That's it. **No install step** — MCP is hosted, and the CLI runs via `npx -y @decodo/cli` on
-demand.
+That's it. **No install step** — MCP is hosted, and the CLI runs via `npx -y @decodo/cli@3` on
+demand, after the agent asks.
 
 For a persistent `decodo` command in your own terminal:
 
