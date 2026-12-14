@@ -20,6 +20,8 @@ authenticates with the same credential used everywhere else: a Web Data API **ke
 (free tier: up to 10K requests, no card). `search`, `map` and the crawl tools need an API key;
 a basic auth token is rejected on those.
 
+Put the credential into the client's config yourself. Do not paste it into an agent chat.
+
 ## Hosted server — generic config
 
 Most MCP clients accept a remote server by URL + headers. Add:
