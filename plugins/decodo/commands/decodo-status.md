@@ -45,6 +45,9 @@ treat it as an unset or wrong `DECODO_AUTH_TOKEN`, not as a Decodo outage. Verif
 
 ## CLI lane
 
+The `npx` branch downloads the package from npm. If `decodo` is not on `PATH`, ask the user
+before running it; if they decline, report the CLI as "not installed".
+
 ```bash
 if command -v decodo >/dev/null 2>&1; then
   decodo --version 2>&1; decodo whoami 2>&1
@@ -52,9 +55,6 @@ else
   npx -y @decodo/cli@3 --version 2>&1; npx -y @decodo/cli@3 whoami 2>&1
 fi
 ```
-
-The `npx` branch downloads the package from npm. If `decodo` is not on `PATH`, ask the user
-before running it; if they decline, report the CLI as "not installed".
 
 Report version and auth source. Two things to state plainly rather than paper over:
 
