@@ -1,7 +1,7 @@
 {
   "name": "decodo",
   "displayName": "Decodo",
-  "version": "0.5.0",
+  "version": "0.6.0",
   "description": "Web scraping, SERP, and eCommerce data for AI agents. Handles JavaScript rendering, anti-bot/CAPTCHA, proxy rotation, and geo-targeting — through the Decodo CLI or the hosted Decodo MCP server.",
   "author": {
     "name": "Decodo",
@@ -38,7 +38,7 @@
       "DECODO_AUTH_TOKEN": {
         "type": "string",
         "title": "Decodo API key or token",
-        "description": "Web Data API key (or, on older plans, basic auth token) from https://dashboard.decodo.com/web-data/playground (free account = up to 10K requests, no card). The same credential authenticates the MCP server, the CLI, and the raw API. Search, map and crawl need an API key."
+        "description": "Web Data API key (or, on older plans, basic auth token) from https://dashboard.decodo.com/web-data/playground (free account = up to 10K requests, no card). This sets the MCP server. The same key also works with the CLI (saved separately with `decodo setup`) and the raw API. Search, map and crawl need an API key."
       }
     },
     "required": [
