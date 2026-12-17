@@ -11,13 +11,13 @@ data instead of a 403.
 | `decodo` skill | Teaches the agent when to reach for Decodo, which target to pick, and how to handle output |
 | MCP server | Hosted Decodo tools the agent can call directly — no install, no shell |
 | `/decodo-setup`, `/decodo-status` | Get an API key or token in place; see which surfaces are live |
-| recovery rule | Recovers from failures on either surface — an MCP 401, or CLI install/`PATH`/auth errors — without you debugging them |
+| recovery rule | Recovers from failures on either surface (an MCP auth failure, or CLI install/`PATH`/auth errors) without you debugging them |
 
 ## Two surfaces, one credential
 
 | | MCP server | `decodo` CLI |
 | --- | --- | --- |
-| Install | none | none (`npx`) or one installer command |
+| Install | none | none (`npx`) or `npm install -g @decodo/cli@3`; Node 22+ |
 | Needs a shell | no | yes |
 | Coverage | 8 fixed tools: scrape, search, map, crawl, screenshot | every target, always |
 | Best for | plain scrape, search and map | crawls, retail, social, screenshots to file, batches, `jq` |
@@ -38,9 +38,9 @@ keeps the tool list small — every tool costs context in every request.
 10,000 requests, no card required.
 
 **2. Set `DECODO_AUTH_TOKEN`.** Cursor prompts for it when you install the plugin, or set it
-later under Settings → Plugins → Decodo. That one value authenticates the MCP server and the
-CLI. To save it in the CLI's own config, run this in your own terminal and paste the key at the
-hidden prompt:
+later under Settings → Plugins → Decodo. That covers the MCP server. The same key works for the
+CLI, but the CLI stores it separately: run this in your own terminal and paste the key at the
+hidden prompt (needs Node 22 or newer):
 
 ```bash
 npx @decodo/cli@3 setup   # saved to ~/.config/decodo
@@ -61,14 +61,11 @@ demand, after the agent asks.
 For a persistent `decodo` command in your own terminal:
 
 ```bash
-curl -fsSL https://decodo.github.io/cli/install.sh | sh   # macOS / Linux
-irm https://decodo.github.io/cli/install.ps1 | iex        # Windows
+npm install -g @decodo/cli@3   # any platform with Node 22+
 ```
 
-Use the installer rather than `npm install -g` — it falls back to a user-writable prefix
-automatically on machines where the npm global directory needs sudo.
-
-Verify with `decodo whoami`.
+Check the install with `decodo --version`. `decodo whoami` shows the credential the CLI will
+use.
 
 ## What it supports
 
@@ -94,12 +91,20 @@ generic scrape whenever one exists.
 
 ## Try it
 
-Ask the agent, in plain language:
+Ask the agent, in plain language. These run on the MCP server alone. Search and map need an API
+key; a basic auth token is rejected for them:
 
 - "What are the top 5 Google results for *web scraping api*?"
 - "Scrape decodo.com and summarise what they sell."
+- "Map help.decodo.com, find the Web Data API scrape quick start and summarise it."
+
+This one needs the `decodo` CLI, because dedicated targets are not MCP tools:
+
 - "Get the price and rating for Amazon ASIN B09H74FXNW."
-- "What are people saying about web scraping in r/webscraping this week?"
+
+Scrapes, searches, maps and crawled pages are billed. Before a crawl the agent confirms scope
+and page limit, unless your request already gives them. `/decodo-setup` checks the key with a
+probe that is not billed.
 
 ## Output
 
@@ -115,15 +120,17 @@ through them. Common cases:
 
 | Symptom | Cause |
 | --- | --- |
-| Server shows connected, but every call returns `Scraper API request failed (401)` | `DECODO_AUTH_TOKEN` is unset or wrong. The server accepts any `Authorization` header at connect time, so the tool list appears either way — connected is not authenticated |
-| No Decodo tools in the tool list | The window needs reloading, or the plugin didn't load |
+| The Decodo MCP server shows an auth error or a sign-in prompt, and no tools | `DECODO_AUTH_TOKEN` is unset or wrong. The server rejects it at connect. Set it under Settings → Plugins → Decodo, then reload the window |
+| A tool call returns `Scraper API request failed (401): Authentication failed.` | The same cause. The server lets a request through when it cannot verify the credential, so the call is where it fails |
+| No Decodo tools, no server error and no sign-in prompt | The window needs reloading, or the plugin didn't load |
 | MCP works, but there is no Amazon/YouTube tool | There never is — the MCP server is scrape/search/map/crawl/screenshot only. Dedicated targets go through the CLI |
 | `No API key or auth token found.` after upgrading from CLI 0.x | Config location changed; the rule migrates it |
-| `EACCES` on `npm install -g` | Use the `curl` installer instead |
+| `EACCES` on `npm install -g` | Use `npx -y @decodo/cli@3`, which needs no global install. The rule can also move the npm prefix to a user-owned directory, after asking (not with nvm) |
 | Old version after upgrading | Two installs on `PATH`; `where decodo` to find both |
 
-`decodo whoami` reads local config and makes no network call — it exits 0 on a token the API
-would reject, so treat it as "a token is configured", not "authentication works".
+`decodo whoami` shows the credential the CLI will use (an exported `DECODO_AUTH_TOKEN` wins over
+the saved one) and makes no network call: it exits 0 on a token the API would reject, so treat
+it as "a token is configured", not "authentication works".
 
 ## Links
 
