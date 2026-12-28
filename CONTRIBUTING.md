@@ -132,11 +132,14 @@ Worth testing (all of it requires a confirmed load first):
   install rather than `decodo reset`, which destroys real credentials.
 - A bad token (`DECODO_AUTH_TOKEN=garbage`) causes the agent to follow `install.mdc` recovery
   rather than guess.
-- An MCP 401 is handled as a token problem. With `DECODO_AUTH_TOKEN` unset the server still
-  connects and lists tools — the header goes out as the literal `${DECODO_AUTH_TOKEN}` — and only
-  the first tool call fails with `Scraper API request failed (401): Authentication failed.` The
-  agent should point at the plugin variable and not retry, not treat it as an outage, and not fall
-  back to fetching the target site directly.
+- A rejected token is handled as a token problem. With `DECODO_AUTH_TOKEN` unset the header goes
+  out as the literal `${DECODO_AUTH_TOKEN}`, and the server answers the connection with 401
+  `invalid_token` plus an OAuth challenge. Cursor tries its OAuth fallback, then shows an auth
+  error or a sign-in prompt, and no tools. If the server cannot verify the credential it lets
+  the request through, and the first tool call fails with
+  `Scraper API request failed (401): Authentication failed.` Either way the agent should
+  point at the plugin variable and not retry, not treat it as an outage, and not fall back to
+  fetching the target site directly.
 - `/decodo-setup` and `/decodo-status` appear in the slash-command list and run.
 
 **A live MCP server hides the skill.** When Decodo MCP tools are in the tool list, the agent

@@ -8,7 +8,9 @@ description: >-
   this skill whenever a plain fetch is blocked or returns junk, when a page needs JS to render,
   or when the user wants search results, a list of a site's pages, many pages of one site,
   eCommerce data, SERP data, or social media data — instead of curl, requests, BeautifulSoup,
-  Playwright, Puppeteer, or a hand-written crawler.
+  Playwright, Puppeteer, or a hand-written crawler. Don't use for pages a plain fetch already
+  returns, for local files or localhost and private-network URLs, or for Decodo setup and status
+  checks (use /decodo-setup and /decodo-status).
 license: MIT
 ---
 
@@ -16,7 +18,7 @@ license: MIT
 
 Decodo is a web scraping API that returns clean web data without you managing proxies,
 browsers, or anti-bot logic. This skill teaches you to reach for it through the **`decodo`
-CLI** (all 36 targets), the **hosted MCP server** (8 tools, zero-install, ships with this
+CLI** (every target), the **hosted MCP server** (8 tools, zero-install, ships with this
 plugin), or the **raw HTTP API** (fallback). Read **Choosing a surface** before you run
 anything — the two lanes are not interchangeable. MCP is the narrow one: it does plain
 scraping, web search, map and crawl, and nothing else. Every dedicated target lives on the CLI.
@@ -61,7 +63,8 @@ Pick the lowest-friction path that works.
 ### 1. Check whether the CLI is already usable
 
 `npx` downloads `@decodo/cli` from npm the first time it runs, and an install in step 3 installs
-it. Ask the user before the first download or install in a session.
+it. The CLI needs Node 22 or newer. Ask the user before the first download or install in a
+session.
 
 ```bash
 decodo whoami          # what auth is CONFIGURED — does not check that it works
@@ -109,8 +112,7 @@ It saves to the CLI config, which your shell reads too. Then retry the command.
   `export DECODO_AUTH_TOKEN=...`): it lands in tool-call logs, shell history and process
   arguments.
 - Never run `decodo setup` yourself; its prompt is interactive and is the user's step. The CLI's
-  auth errors end with ``Run `decodo setup` to save it (or set DECODO_AUTH_TOKEN)``. Relay that
-  to the user.
+  auth errors include a hint to run `decodo setup`. Relay it to the user.
 - Never `cat`, read, or print the token from a config file (e.g. `~/.config/decodo/config.json`)
   or the environment to work around missing auth.
 
@@ -121,7 +123,7 @@ variable beats what `decodo setup` saved: if exit 3 persists and `decodo whoami`
 ### 3. Install for repeat use (optional)
 
 ```bash
-npm install -g @decodo/cli@3   # any platform
+npm install -g @decodo/cli@3   # any platform with Node 22+
 ```
 
 `npx -y @decodo/cli@3 <command>` works without a global install. Ask before either, as in step 1.
@@ -144,7 +146,7 @@ CLI skill — so **both may be live at once**. When they are, decide by the task
    listed. `decodo crawl ... -o pages.ndjson` keeps the pages on disk so you read only the slices
    you need; MCP `crawl_results` returns up to ~50 KB per call straight into your context. With
    no shell, use the MCP crawl tools (see **Using the MCP tools**).
-3. **Otherwise → the `decodo` CLI.** It covers the full target surface (all 36 targets,
+3. **Otherwise → the `decodo` CLI.** It covers the full target surface (every target,
    generated from the API schema at runtime), which the MCP server's fixed 8 tools do not reach.
    Required for anything MCP cannot do: any dedicated target (Amazon, Walmart, Target, TikTok,
    YouTube, the SERP templates — none of them are MCP tools), writing binary output to a
@@ -179,12 +181,17 @@ Do not run the same request through both lanes to compare them — it bills twic
 
 If an MCP call fails on auth, the fix is the plugin variable `DECODO_AUTH_TOKEN` (Cursor →
 Settings → Plugins → Decodo), not `decodo setup`. The CLI and the MCP server read their tokens
-from different places; see **Setup** below for the CLI's precedence.
+from different places; see **Setup** above for the CLI's precedence.
 
-A connected MCP server proves nothing about auth — it accepts `initialize` and `tools/list` with
-any `Authorization` header, so the tools appear even when the token is missing. The failure shows
-up on the first real call as `Scraper API request failed (401): Authentication failed.` Treat that
-as an unset or wrong token and tell the user to fix the plugin variable; do not fall back to the CLI silently, and
+The server verifies the credential when a client connects and caches the result for a few
+minutes. A wrong token, or the literal `${DECODO_AUTH_TOKEN}` that goes out when the variable is
+unset, fails at connect: Cursor shows an auth error on the Decodo server or offers a sign-in,
+and lists none of its tools. Listed tools are still not proof of auth: when the server cannot
+verify the credential it lets the request through, and a key revoked mid-session keeps
+connecting while the cached result lasts or until a tool call fails with it. A call can then
+fail with
+`Scraper API request failed (401): Authentication failed.` Treat either one as an unset or wrong
+token and tell the user to fix the plugin variable; do not fall back to the CLI silently, and
 never fall back to fetching the target site directly.
 
 ## Usage (CLI)
@@ -217,17 +224,24 @@ section. Don't crawl a whole site to find one page.
 ```bash
 decodo map https://docs.example.com --limit 200 -o urls.txt
 wc -l urls.txt; grep -i pricing urls.txt | head
-decodo map https://example.com --select-paths "/blog/*" --exclude-paths "/blog/tag/*" --limit 100
+decodo map https://example.com --select-paths "^/blog/" --exclude-paths "^/blog/tag/" --limit 100
 ```
 
 **Scope every crawl.** Always pass `--limit`, and narrow with `--select-paths` /
-`--exclude-paths` (repeatable) or `--max-depth`. Unscoped crawls are slow and burn requests.
+`--exclude-paths` (regular expressions matched against the URL path, not globs; repeatable) or
+`--max-depth`. Unscoped crawls are slow and burn requests.
+
+**Confirm before a multi-page crawl.** Every crawled page is a billed request. Before
+`decodo crawl` or MCP `crawl_start`, tell the user the start URL, the path filters and the page
+limit (`--limit`, or `limit` on `crawl_start`) you will use, and wait for their go-ahead. A
+request that already names the scope and the page count is that go-ahead; anything you had to
+pick yourself needs a yes first.
 
 | Flag (map and crawl) | Effect |
 | --- | --- |
 | `--limit <n>` | Max pages. Always set it |
-| `--select-paths <glob>` | Only paths matching, e.g. `"/docs/*"`. Repeatable |
-| `--exclude-paths <glob>` | Skip matching paths. Repeatable |
+| `--select-paths <regex>` | Only URLs whose path matches, e.g. `"^/docs/"`. Repeatable |
+| `--exclude-paths <regex>` | Skip URLs whose path matches. Repeatable |
 | `--sitemap include\|only\|skip` | Use the sitemap with page links, only it, or ignore it |
 | `--domain-filter domain\|subdomain\|all` | Which hosts to follow |
 | `--geo`, `--locale` | Geo-target the requests |
@@ -241,7 +255,7 @@ crawl id. Keep working, then collect the pages with `crawl results --wait`, whic
 the crawl finishes:
 
 ```bash
-id=$(decodo crawl https://docs.example.com --select-paths "/docs/*" --limit 50)
+id=$(decodo crawl https://docs.example.com --select-paths "^/docs/" --limit 50)
 # ... other work ...
 decodo crawl status "$id"                                 # discovered/completed/failed, status
 decodo crawl results "$id" --wait --progress -o pages.ndjson
@@ -348,24 +362,27 @@ accept either credential.
 
 | Tool | Parameters (required first) |
 | --- | --- |
-| `scrape_as_markdown` | `url`, `geo`, `locale`, `jsRender`, `tokenLimit` |
+| `scrape_as_markdown` | `url`, `geo`, `locale`, `headless`, `main_content`, `tokenLimit` |
 | `screenshot` | `url`, `geo` |
 | `search` | `query`, `geo`, `locale`, `page`, `limit` |
-| `map` | `url`, `limit`, `sitemap`, `domainFilter`, `selectPaths`, `excludePaths`, `geo`, `locale` |
-| `crawl_start` | `url`, `limit`, `maxDepth`, `sitemap`, `domainFilter`, `selectPaths`, `excludePaths`, `geo`, `locale` |
-| `crawl_status`, `crawl_cancel` | `crawlId` |
-| `crawl_results` | `crawlId`, `cursor`, `limit` |
+| `map` | `url`, `limit`, `sitemap`, `domain_filter`, `select_paths`, `exclude_paths`, `geo`, `locale` |
+| `crawl_start` | `url`, `limit`, `max_depth`, `sitemap`, `domain_filter`, `select_paths`, `exclude_paths`, `geo`, `locale` |
+| `crawl_status`, `crawl_cancel` | `crawl_id` |
+| `crawl_results` | `crawl_id`, `cursor`, `limit` |
 
-- `scrape_as_markdown` — set `jsRender` when the page needs JS to render, and `tokenLimit` to
-  cap what comes back (about 45,000 characters by default).
+- `scrape_as_markdown`: set `headless` to `html` when the page needs JS to render, and
+  `tokenLimit` to cap what comes back (45,000 characters by default). `main_content` is on by
+  default and drops navigation, headers and footers; set it to false for the whole page.
 - `search` — ranked web results, **not** a parsed SERP. `limit` defaults to 10. To read a
   result, pass its `link` to `scrape_as_markdown`. For SERP structure, use the CLI.
-- `map` — site URLs as a JSON list; `limit` defaults to 10, so set it and narrow with
-  `selectPaths` / `excludePaths`. Then `scrape_as_markdown` only the pages you need.
+- `map`: site URLs as a JSON list; `limit` defaults to 10, so set it and narrow with
+  `select_paths` / `exclude_paths` (regular expressions, e.g. `^/blog/`). Then
+  `scrape_as_markdown` only the pages you need.
 - Crawl is async, in four tools. Prefer the CLI when you have a shell (see **Choosing a
   surface**); use these when you don't:
-  1. `crawl_start` with `url`, a `limit` and path filters → returns the crawl id at once.
-     Pass it back as `crawlId`.
+  1. `crawl_start` with `url`, a `limit` and path filters, once the user has confirmed the scope
+     and limit (see **Confirm before a multi-page crawl**) → returns `crawl_id` at once. Pass it
+     to the other three tools.
   2. `crawl_status` → poll every 10–30 s, doing other work in between, until `status` is no
      longer `pending`.
   3. `crawl_results` → about 50 KB and up to `limit` pages (10 by default) per call. Pass

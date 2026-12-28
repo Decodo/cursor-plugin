@@ -1,6 +1,6 @@
 ---
 name: decodo-status
-description: Report which Decodo surfaces are live in this session — MCP tools, CLI version and auth — without scraping anything.
+description: Report which Decodo surfaces are live in this session (MCP tools, CLI version and auth) without scraping anything. Don't use for scraping, setup, or non-Decodo checks.
 ---
 
 # Decodo status
@@ -24,24 +24,31 @@ Check your own tool list for Decodo tools. Report:
 - **Which credential.** A basic auth token runs `scrape_as_markdown` and `screenshot`, but
   `search`, `map` and the four `crawl_*` tools reject it with `This tool needs a Decodo API
   key; Basic authentication tokens cannot use the Web Data API.` So "8/8 tools present" on a
-  basic token still means half of them fail on first use. If the CLI lane reports `token:`
-  rather than `api key:`, assume the MCP lane has the same credential and say so.
+  basic token still means 6 of the 8 fail on first use. You cannot see which credential the
+  MCP lane holds, and the CLI's is stored separately, so do not infer it from `whoami`: report
+  it as unknown. The one signal is that error: if `search`, `map` or a `crawl_*` tool has
+  already failed with it in this session, the MCP lane has a basic token.
 
-Do not call a tool just to test it — that bills a request. Presence in the tool list is the
-check.
+Do not call a tool just to test it: that is /decodo-setup's job, and it uses the free probe.
+Presence in the tool list is the check.
 
-**Connected does not mean authenticated.** The server accepts `initialize` and `tools/list` with
-any `Authorization` header, valid or not, so Cursor shows the server connected with its full tool
-list even when the token is wrong or missing entirely. If `DECODO_AUTH_TOKEN` is unset, the
-header is sent as the literal `${DECODO_AUTH_TOKEN}` and the connection still succeeds — then
-every tool call fails with:
+**The Decodo server shows an auth error or a sign-in prompt and no tools** means an unset or
+wrong `DECODO_AUTH_TOKEN`. The server verifies the credential when a client connects and answers
+401 to a wrong token, or to the literal `${DECODO_AUTH_TOKEN}` that goes out when the variable
+is unset. No tools, no server error and no sign-in prompt means the plugin did not load or the
+window needs reloading.
+
+**Listed tools are not proof of auth.** When the server cannot verify the credential it lets the
+request through, and it caches an accepted result for a few minutes, so a tool call can still
+fail with:
 
 ```
 Scraper API request failed (401): Authentication failed.
 ```
 
-So report the MCP lane as "connected — token unverified", and if the user has seen that 401,
-treat it as an unset or wrong `DECODO_AUTH_TOKEN`, not as a Decodo outage. Verified Nov 2026.
+So report listed tools as "connected, token not tested by a call", and if the user has seen
+`Authentication failed.`, treat it as an unset or wrong `DECODO_AUTH_TOKEN`, not as a Decodo
+outage.
 
 ## CLI lane
 
@@ -75,7 +82,7 @@ Give the user a short table — surface, state, next step — and nothing else:
 
 | Surface | State |
 |---|---|
-| MCP | 8/8 tools present, API key — token unverified |
+| MCP | 8/8 tools present, credential type unknown, not tested by a call |
 | CLI | v3.0.0, API key configured (unvalidated) |
 
 If both lanes are live, say so and note that plain scrape, search and map will go through MCP while
